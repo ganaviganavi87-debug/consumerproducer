@@ -1,0 +1,1160 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Data Processing System — Producer–Consumer Synchronization</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="d46767db529fbfe1===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'code-surface': '#0F172A',
+        'code-surface-elevated': '#1E293B',
+        'on-code-surface': '#E2E8F0',
+        'code-muted': '#94A3B8',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1D4ED8',
+        'light-on-primary-container': '#CAD3FF',
+        'light-secondary': '#006A61',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#86F2E4',
+        'light-on-secondary-container': '#006F66',
+        'light-tertiary': '#7F2500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A73400',
+        'light-on-tertiary-container': '#FFC9B7',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF8FF',
+        'light-on-background': '#1A1B23',
+        'light-surface': '#FAF8FF',
+        'light-surface-dim': '#D9D9E5',
+        'light-surface-bright': '#FAF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F2FE',
+        'light-surface-container': '#EDEDF9',
+        'light-surface-container-high': '#E8E7F3',
+        'light-surface-container-highest': '#E2E1ED',
+        'light-on-surface': '#1A1B23',
+        'light-surface-variant': '#E0E1F4',
+        'light-on-surface-variant': '#434655',
+        'light-outline': '#747686',
+        'light-outline-variant': '#C4C5D7',
+        'light-inverse-surface': '#2E3039',
+        'light-inverse-on-surface': '#F0F0FB',
+        'light-inverse-primary': '#B7C4FF',
+        'dark-primary': '#B7C4FF',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#CAD3FF',
+        'dark-secondary': '#6BD8CB',
+        'dark-on-secondary': '#003732',
+        'dark-secondary-container': '#29A195',
+        'dark-on-secondary-container': '#001D1A',
+        'dark-tertiary': '#FFB59C',
+        'dark-on-tertiary': '#5C1900',
+        'dark-tertiary-container': '#A73400',
+        'dark-on-tertiary-container': '#FFC9B7',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#11131B',
+        'dark-on-background': '#E2E1ED',
+        'dark-surface': '#11131B',
+        'dark-surface-dim': '#11131B',
+        'dark-surface-bright': '#373942',
+        'dark-surface-container-lowest': '#0C0E16',
+        'dark-surface-container-low': '#1A1B23',
+        'dark-surface-container': '#1E1F27',
+        'dark-surface-container-high': '#282932',
+        'dark-surface-container-highest': '#33343D',
+        'dark-on-surface': '#E2E1ED',
+        'dark-surface-variant': '#434655',
+        'dark-on-surface-variant': '#C4C5D7',
+        'dark-outline': '#8E90A0',
+        'dark-outline-variant': '#434655',
+        'dark-inverse-surface': '#E2E1ED',
+        'dark-inverse-on-surface': '#2E3039',
+        'dark-inverse-primary': '#2151DA',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'code': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'code-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'code-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'slot-transition': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'slot-transition': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'slot-transition': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Geist:wght@400;500;600&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    textarea#c-editor {
+      tab-size: 2;
+      resize: none;
+    }
+    textarea#c-editor:focus {
+      outline: none;
+      box-shadow: none;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex flex-col max-w-[1440px] mx-auto px-gutter-md lg:px-page-margin py-gutter-lg gap-gutter-lg">
+
+    <!-- Top Workbench Header -->
+    <header class="rounded bg-light-surface-container-lowest border border-light-outline-variant px-gutter-lg py-gutter-md flex flex-col lg:flex-row lg:items-center lg:justify-between gap-gutter-md">
+      <div class="flex items-start sm:items-center gap-gutter-md">
+        <div class="w-10 h-10 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">memory</span>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface text-balance">
+              Smart Data Processing System
+            </h1>
+            <!-- COMPONENT: badge-ai -->
+            <span data-component-id="badge-ai" data-component-type="badge" data-component-variant="ai" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container shrink-0">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">AI Integrated</span>
+            </span>
+          </div>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+            C-Based Producer–Consumer Synchronization Model · POSIX Threads, Mutex &amp; Semaphores
+          </p>
+        </div>
+      </div>
+
+      <!-- Global Controls -->
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <div class="flex items-center gap-gutter-xs bg-light-surface-container-low border border-light-outline-variant rounded-sm px-2.5 py-1.5">
+          <label for="buffer-size-input" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant mr-1">Buffer size:</label>
+          <input id="buffer-size-input" type="number" value="4" aria-label="Buffer capacity" class="w-14 px-1.5 py-0.5 rounded-sm font-code text-code-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant tabular-nums focus:outline-none focus:ring-1 focus:ring-light-primary">
+          <button type="button" data-size-btn="4" class="size-btn px-2 py-0.5 rounded-sm font-code text-code-sm bg-light-primary text-light-on-primary transition-colors duration-state-change cursor-pointer">4</button>
+          <button type="button" data-size-btn="5" class="size-btn px-2 py-0.5 rounded-sm font-code text-code-sm text-light-on-surface-variant hover:bg-light-surface-container transition-colors duration-state-change cursor-pointer">5</button>
+          <button type="button" data-size-btn="6" class="size-btn px-2 py-0.5 rounded-sm font-code text-code-sm text-light-on-surface-variant hover:bg-light-surface-container transition-colors duration-state-change cursor-pointer">6</button>
+          <button type="button" data-size-btn="8" class="size-btn px-2 py-0.5 rounded-sm font-code text-code-sm text-light-on-surface-variant hover:bg-light-surface-container transition-colors duration-state-change cursor-pointer">8</button>
+          <button type="button" data-size-btn="10" class="size-btn px-2 py-0.5 rounded-sm font-code text-code-sm text-light-on-surface-variant hover:bg-light-surface-container transition-colors duration-state-change cursor-pointer">10</button>
+        </div>
+
+        <!-- COMPONENT: button-secondary -->
+        <button id="reset-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-sm bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">restart_alt</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Reset Code</span>
+        </button>
+
+        <!-- COMPONENT: button-with-icon -->
+        <button id="run-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-sm bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change cursor-pointer">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Compile &amp; Run</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Three-Section Interactive Workbench -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch flex-1">
+
+      <!-- SECTION 1: C Code Editor (4 columns) -->
+      <section class="lg:col-span-4 flex flex-col">
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">C Code Editor</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Edit your C program</p>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-on-surface border border-light-outline-variant">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Editable</span>
+              </span>
+            </div>
+          </header>
+
+          <!-- Quick Scenario Presets -->
+          <div class="flex flex-wrap items-center gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant mr-1">Load:</span>
+            <button type="button" id="preset-valid" class="px-2.5 py-1 rounded-sm bg-light-surface-container-low hover:bg-light-surface-container text-light-on-surface font-label text-label-md border border-light-outline-variant transition-colors duration-state-change cursor-pointer">
+              Synced Mutex
+            </button>
+            <button type="button" id="preset-race" class="px-2.5 py-1 rounded-sm bg-light-surface-container-low hover:bg-light-surface-container text-light-on-surface font-label text-label-md border border-light-outline-variant transition-colors duration-state-change cursor-pointer">
+              Missing Mutex
+            </button>
+            <button type="button" id="preset-deadlock" class="px-2.5 py-1 rounded-sm bg-light-surface-container-low hover:bg-light-surface-container text-light-on-surface font-label text-label-md border border-light-outline-variant transition-colors duration-state-change cursor-pointer">
+              Deadlock Order
+            </button>
+          </div>
+
+          <!-- Code Editor Surface -->
+          <div class="flex-1 flex flex-col rounded bg-code-surface border border-light-outline-variant overflow-hidden min-h-[380px]">
+            <div class="flex items-center justify-between px-3 py-2 bg-code-surface-elevated border-b border-light-outline">
+              <span data-design-text-token="code-sm" class="font-code text-code-sm text-on-code-surface">producer_consumer.c</span>
+              <span data-design-text-token="code-sm" class="font-code text-code-sm text-code-muted">GCC · -pthread</span>
+            </div>
+            <div class="flex flex-1 overflow-auto">
+              <div id="line-numbers" aria-hidden="true" class="py-3 px-2.5 text-right select-none font-code text-code-sm text-code-muted bg-code-surface-elevated border-r border-light-outline tabular-nums">
+                1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>10<br>11<br>12<br>13<br>14<br>15<br>16<br>17<br>18<br>19<br>20<br>21<br>22<br>23<br>24<br>25<br>26<br>27<br>28<br>29<br>30<br>31<br>32<br>33<br>34<br>35<br>36
+              </div>
+              <textarea id="c-editor" aria-label="C source code editor" spellcheck="false" class="flex-1 w-full p-3 bg-code-surface text-on-code-surface font-code text-code-sm border-0 focus:ring-0">#include &lt;stdio.h&gt;
+#include &lt;pthread.h&gt;
+#include &lt;semaphore.h&gt;
+
+#define BUFFER_SIZE 4
+int buffer[BUFFER_SIZE];
+int in = 0, out = 0;
+
+pthread_mutex_t mutex;
+sem_t empty, full;
+
+void* producer(void* arg) {
+  for (int i = 1; i &lt;= 6; i++) {
+    sem_wait(&amp;empty);
+    pthread_mutex_lock(&amp;mutex);
+    buffer[in] = i;
+    printf(&#34;Producer: Item %d\n&#34;, i);
+    in = (in + 1) % BUFFER_SIZE;
+    pthread_mutex_unlock(&amp;mutex);
+    sem_post(&amp;full);
+  }
+  return NULL;
+}
+
+void* consumer(void* arg) {
+  for (int i = 1; i &lt;= 6; i++) {
+    sem_wait(&amp;full);
+    pthread_mutex_lock(&amp;mutex);
+    int item = buffer[out];
+    printf(&#34;Consumer: Item %d\n&#34;, item);
+    out = (out + 1) % BUFFER_SIZE;
+    pthread_mutex_unlock(&amp;mutex);
+    sem_post(&amp;empty);
+  }
+  return NULL;
+}
+
+int main() {
+  pthread_mutex_init(&amp;mutex, NULL);
+  sem_init(&amp;empty, 0, BUFFER_SIZE);
+  sem_init(&amp;full, 0, 0);
+  producer(NULL);
+  consumer(NULL);
+  return 0;
+}</textarea>
+            </div>
+          </div>
+
+          <footer class="flex items-center justify-between gap-gutter-sm pt-1">
+            <span id="editor-status" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+              Ready to compile with GCC
+            </span>
+            <span id="items-count-label" data-design-text-token="code-sm" class="font-code text-code-sm text-light-on-surface-variant tabular-nums">
+              6 items queued
+            </span>
+          </footer>
+        </article>
+      </section>
+
+      <!-- SECTION 2: Buffer Visualization & Program Output (4 columns) -->
+      <section class="lg:col-span-4 flex flex-col gap-gutter-lg">
+
+        <!-- Buffer Visualization Card -->
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Buffer Visualization</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Items enter and leave during execution</p>
+            </div>
+            <span id="buffer-size-badge" data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-on-surface border border-light-outline-variant tabular-nums">
+              <span data-design-text-token="label-md" class="font-label text-label-md">4 slots</span>
+            </span>
+          </header>
+
+          <!-- Synchronization Dashboard (6 live metrics) -->
+          <div class="grid grid-cols-3 gap-gutter-sm">
+            <div class="rounded-sm bg-light-surface-container-low border border-light-outline-variant px-2.5 py-1.5 flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Capacity</span>
+              <span id="dash-capacity" data-design-text-token="code-md" class="font-code text-code-md text-light-on-surface tabular-nums">4</span>
+            </div>
+            <div class="rounded-sm bg-light-surface-container-low border border-light-outline-variant px-2.5 py-1.5 flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Produced</span>
+              <span id="dash-produced" data-design-text-token="code-md" class="font-code text-code-md text-light-primary tabular-nums">2</span>
+            </div>
+            <div class="rounded-sm bg-light-surface-container-low border border-light-outline-variant px-2.5 py-1.5 flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Consumed</span>
+              <span id="dash-consumed" data-design-text-token="code-md" class="font-code text-code-md text-light-secondary tabular-nums">0</span>
+            </div>
+            <div class="rounded-sm bg-light-surface-container-low border border-light-outline-variant px-2.5 py-1.5 flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Occupancy</span>
+              <span id="dash-occupancy" data-design-text-token="code-md" class="font-code text-code-md text-light-on-surface tabular-nums">2/4</span>
+            </div>
+            <div class="rounded-sm bg-light-surface-container-low border border-light-outline-variant px-2.5 py-1.5 flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Empty Slots</span>
+              <span id="sem-empty-val" data-design-text-token="code-md" class="font-code text-code-md text-light-primary tabular-nums">2</span>
+            </div>
+            <div class="rounded-sm bg-light-surface-container-low border border-light-outline-variant px-2.5 py-1.5 flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Full Slots</span>
+              <span id="sem-full-val" data-design-text-token="code-md" class="font-code text-code-md text-light-secondary tabular-nums">2</span>
+            </div>
+          </div>
+
+          <!-- Producer, Mutex & Consumer Side Indicators -->
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <div class="inline-flex items-center gap-1 px-2 py-1 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-primary">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">upload</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">Producer (IN)</span>
+            </div>
+            <div class="inline-flex items-center gap-1 px-2 py-1 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-on-surface">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">lock</span>
+              <span id="mutex-val" data-design-text-token="code-sm" class="font-code text-code-sm">Unlocked</span>
+            </div>
+            <div class="inline-flex items-center gap-1 px-2 py-1 rounded-sm bg-light-surface-container-low border border-light-outline-variant text-light-secondary">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Consumer (OUT)</span>
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span>
+            </div>
+          </div>
+
+          <!-- Single Fixed-Width Buffer Container (dynamically divided into N equal rectangular slots) -->
+          <div id="buffer-container" aria-live="polite" class="w-full h-24 rounded bg-light-surface-container-low border-2 border-light-outline-variant overflow-hidden flex items-stretch divide-x divide-light-outline-variant">
+            <!-- Slots rendered dynamically by JS -->
+          </div>
+
+          <!-- Validation Alert for Invalid Buffer Size (<= 0) -->
+          <div id="validation-alert" role="alert" class="hidden rounded-sm bg-warning-container border border-warning text-on-warning-container px-3 py-2 flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">warning</span>
+            <div class="flex flex-col gap-0.5">
+              <span data-design-text-token="title-md" class="font-title text-title-md">Invalid Buffer Capacity</span>
+              <span id="validation-alert-detail" data-design-text-token="body-sm" class="font-body text-body-sm">
+                Buffer size must be a positive integer greater than 0.
+              </span>
+            </div>
+          </div>
+
+          <!-- Distinct Deadlock Visual Alert -->
+          <div id="deadlock-alert" role="alert" class="hidden rounded-sm bg-light-error-container border border-light-error text-light-on-error-container px-3 py-2 flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">gpp_maybe</span>
+            <div class="flex flex-col gap-0.5">
+              <span data-design-text-token="title-md" class="font-title text-title-md">Deadlock Detected</span>
+              <span id="deadlock-alert-detail" data-design-text-token="body-sm" class="font-body text-body-sm">
+                Threads are permanently blocked waiting on mutex and semaphore locks.
+              </span>
+            </div>
+          </div>
+
+          <!-- Execution Step Banner -->
+          <div id="buffer-op-banner" class="rounded-sm bg-light-surface-container-low border border-light-outline-variant px-3 py-2 flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">sync_alt</span>
+              <span id="buffer-op-text" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">
+                Click Compile &amp; Run to watch items enter and leave.
+              </span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Program Output Card -->
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="flex-1 rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Program Output</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Live execution results</p>
+            </div>
+            <div class="flex items-center gap-gutter-xs">
+              <span id="output-status-badge" data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Output</span>
+              </span>
+              <!-- COMPONENT: button-icon -->
+              <button id="clear-output-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Clear console output" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change cursor-pointer">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete_sweep</span>
+              </button>
+            </div>
+          </header>
+
+          <div id="stdout-console" aria-live="polite" class="flex-1 rounded bg-code-surface text-on-code-surface font-code text-code-sm p-3 overflow-y-auto min-h-[180px] max-h-[260px] flex flex-col gap-1 tabular-nums">
+            <div class="text-code-muted">$ gcc producer_consumer.c -pthread -o app &amp;&amp; ./app</div>
+            <div>Producer: Item 1</div>
+            <div>Producer: Item 2</div>
+            <div>Consumer: Item 1</div>
+            <div>Producer: Item 3</div>
+            <div>Consumer: Item 2</div>
+            <div>Consumer: Item 3</div>
+          </div>
+        </article>
+      </section>
+
+      <!-- SECTION 3: AI Smart Assistant (4 columns) -->
+      <section class="lg:col-span-4 flex flex-col">
+        <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">AI Smart Assistant</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Code analysis &amp; synchronization guide</p>
+            </div>
+            <span id="ai-status-badge" data-component-id="badge-ai" data-component-type="badge" data-component-variant="ai" role="status" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container shrink-0 whitespace-nowrap">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">psychology</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md">AI Analysis</span>
+            </span>
+          </header>
+
+          <!-- COMPONENT: tabs-horizontal -->
+          <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="flex-1 flex flex-col">
+            <div role="tablist" aria-label="AI Analysis sections" class="flex items-center gap-gutter-sm border-b border-light-outline-variant">
+              <button role="tab" id="tab-sync" aria-selected="true" aria-controls="panel-sync" tabindex="0" class="ai-tab-btn px-3 py-2 border-b-2 border-light-primary text-light-primary font-label text-label-md transition-colors duration-state-change cursor-pointer">
+                <span data-design-text-token="label-md">Sync Model</span>
+              </button>
+              <button role="tab" id="tab-errors" aria-selected="false" aria-controls="panel-errors" tabindex="-1" class="ai-tab-btn px-3 py-2 border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md transition-colors duration-state-change cursor-pointer inline-flex items-center gap-1.5">
+                <span data-design-text-token="label-md">Diagnostics</span>
+                <span id="diag-count-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-success-container text-on-success-container font-label text-label-md tabular-nums">0</span>
+              </button>
+            </div>
+
+            <!-- Tab Panel 1: Sync Model Explanation -->
+            <div role="tabpanel" id="panel-sync" aria-labelledby="tab-sync" tabindex="0" class="pt-gutter-md flex flex-col gap-gutter-sm overflow-y-auto">
+              <!-- COMPONENT: card-filled -->
+              <article data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="rounded bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-xs">
+                <header class="flex items-center gap-gutter-xs">
+                  <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">upload</span>
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Producer &amp; Consumer Flow</h3>
+                </header>
+                <p id="ai-flow-text" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-pretty">
+                  <code class="font-code text-light-on-surface">producer()</code> generates 6 sequential items into <code class="font-code text-light-on-surface">buffer[4]</code> using circular index <code class="font-code text-light-on-surface">in</code>, while <code class="font-code text-light-on-surface">consumer()</code> reads and processes them from <code class="font-code text-light-on-surface">out</code>.
+                </p>
+              </article>
+
+              <!-- COMPONENT: card-filled -->
+              <article data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="rounded bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-xs">
+                <header class="flex items-center gap-gutter-xs">
+                  <span class="material-symbols-outlined text-[18px] text-light-secondary" aria-hidden="true">lock</span>
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Mutex Lock Protection</h3>
+                </header>
+                <p id="ai-mutex-text" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-pretty">
+                  <code class="font-code text-light-on-surface">pthread_mutex_lock(&amp;mutex)</code> ensures mutual exclusion so producer and consumer never modify <code class="font-code text-light-on-surface">buffer</code> or indices simultaneously, preventing race conditions.
+                </p>
+              </article>
+
+              <!-- COMPONENT: card-filled -->
+              <article data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="rounded bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-xs">
+                <header class="flex items-center gap-gutter-xs">
+                  <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">traffic</span>
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Semaphore Slot Counting</h3>
+                </header>
+                <p id="ai-sem-text" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-pretty">
+                  <code class="font-code text-light-on-surface">empty</code> starts at <strong class="text-light-on-surface">4</strong> (free slots) and <code class="font-code text-light-on-surface">full</code> starts at <strong class="text-light-on-surface">0</strong>. Producer decrements <code class="font-code text-light-on-surface">empty</code> and posts <code class="font-code text-light-on-surface">full</code>; consumer does the reverse.
+                </p>
+              </article>
+
+              <!-- COMPONENT: card-filled -->
+              <article data-component-id="card-filled" data-component-type="card" data-component-variant="filled" class="rounded bg-light-surface-container-low p-gutter-md flex flex-col gap-gutter-xs">
+                <header class="flex items-center gap-gutter-xs">
+                  <span class="material-symbols-outlined text-[18px] text-light-secondary" aria-hidden="true">hourglass_empty</span>
+                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Full &amp; Empty Blocking</h3>
+                </header>
+                <p id="ai-edge-text" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-pretty">
+                  When all 4 slots fill, <code class="font-code text-light-on-surface">sem_wait(&amp;empty)</code> pauses the producer until a slot is freed. When 0 items remain, <code class="font-code text-light-on-surface">sem_wait(&amp;full)</code> blocks the consumer.
+                </p>
+              </article>
+            </div>
+
+            <!-- Tab Panel 2: Diagnostics & Improvements -->
+            <div role="tabpanel" id="panel-errors" aria-labelledby="tab-errors" tabindex="0" hidden class="pt-gutter-md flex flex-col gap-gutter-sm overflow-y-auto">
+              <div id="diagnostics-container" class="flex flex-col gap-gutter-sm">
+                <!-- Populated dynamically by AI static & sync analyzer -->
+              </div>
+            </div>
+          </div>
+
+          <footer class="pt-2 border-t border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+            <span id="ai-summary-footer" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">
+              Synchronization verified · 0 issues
+            </span>
+            <button id="reanalyze-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm text-light-primary hover:bg-light-surface-container-low font-label text-label-md transition-colors duration-state-change cursor-pointer">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">refresh</span>
+              <span data-design-text-token="label-md">Analyze</span>
+            </button>
+          </footer>
+        </article>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var editor = document.getElementById('c-editor');
+      var lineNumbers = document.getElementById('line-numbers');
+      var bufferSizeInput = document.getElementById('buffer-size-input');
+      var bufferContainer = document.getElementById('buffer-container');
+      var validationAlert = document.getElementById('validation-alert');
+      var validationAlertDetail = document.getElementById('validation-alert-detail');
+      var deadlockAlert = document.getElementById('deadlock-alert');
+      var deadlockAlertDetail = document.getElementById('deadlock-alert-detail');
+      var bufferSizeBadge = document.getElementById('buffer-size-badge').querySelector('span');
+      var dashCapacityEl = document.getElementById('dash-capacity');
+      var dashProducedEl = document.getElementById('dash-produced');
+      var dashConsumedEl = document.getElementById('dash-consumed');
+      var dashOccupancyEl = document.getElementById('dash-occupancy');
+      var semEmptyEl = document.getElementById('sem-empty-val');
+      var semFullEl = document.getElementById('sem-full-val');
+      var mutexValEl = document.getElementById('mutex-val');
+      var bufferOpText = document.getElementById('buffer-op-text');
+      var stdoutConsole = document.getElementById('stdout-console');
+      var outputStatusBadge = document.getElementById('output-status-badge');
+      var editorStatus = document.getElementById('editor-status');
+      var itemsCountLabel = document.getElementById('items-count-label');
+      var diagCountBadge = document.getElementById('diag-count-badge');
+      var diagContainer = document.getElementById('diagnostics-container');
+      var aiSummaryFooter = document.getElementById('ai-summary-footer');
+      var aiFlowText = document.getElementById('ai-flow-text');
+      var aiMutexText = document.getElementById('ai-mutex-text');
+      var aiSemText = document.getElementById('ai-sem-text');
+      var aiEdgeText = document.getElementById('ai-edge-text');
+
+      var currentBufferSize = 4;
+      var runTimer = null;
+
+      var PRESETS = {
+        valid: function (size) {
+          return (
+            '#include <stdio.h>\n' +
+            '#include <pthread.h>\n' +
+            '#include <semaphore.h>\n\n' +
+            '#define BUFFER_SIZE ' + size + '\n' +
+            'int buffer[BUFFER_SIZE];\n' +
+            'int in = 0, out = 0;\n\n' +
+            'pthread_mutex_t mutex;\n' +
+            'sem_t empty, full;\n\n' +
+            'void* producer(void* arg) {\n' +
+            '  for (int i = 1; i <= 6; i++) {\n' +
+            '    sem_wait(&empty);\n' +
+            '    pthread_mutex_lock(&mutex);\n' +
+            '    buffer[in] = i;\n' +
+            '    printf("Producer: Item %d\\n", i);\n' +
+            '    in = (in + 1) % BUFFER_SIZE;\n' +
+            '    pthread_mutex_unlock(&mutex);\n' +
+            '    sem_post(&full);\n' +
+            '  }\n' +
+            '  return NULL;\n' +
+            '}\n\n' +
+            'void* consumer(void* arg) {\n' +
+            '  for (int i = 1; i <= 6; i++) {\n' +
+            '    sem_wait(&full);\n' +
+            '    pthread_mutex_lock(&mutex);\n' +
+            '    int item = buffer[out];\n' +
+            '    printf("Consumer: Item %d\\n", item);\n' +
+            '    out = (out + 1) % BUFFER_SIZE;\n' +
+            '    pthread_mutex_unlock(&mutex);\n' +
+            '    sem_post(&empty);\n' +
+            '  }\n' +
+            '  return NULL;\n' +
+            '}\n\n' +
+            'int main() {\n' +
+            '  pthread_mutex_init(&mutex, NULL);\n' +
+            '  sem_init(&empty, 0, BUFFER_SIZE);\n' +
+            '  sem_init(&full, 0, 0);\n' +
+            '  producer(NULL);\n' +
+            '  consumer(NULL);\n' +
+            '  return 0;\n' +
+            '}'
+          );
+        },
+        race: function (size) {
+          return PRESETS.valid(size)
+            .replace('    pthread_mutex_lock(&mutex);\n', '    // WARNING: mutex lock removed!\n')
+            .replace('    pthread_mutex_unlock(&mutex);\n', '');
+        },
+        deadlock: function (size) {
+          return PRESETS.valid(size).replace(
+            '    sem_wait(&empty);\n    pthread_mutex_lock(&mutex);',
+            '    pthread_mutex_lock(&mutex);\n    sem_wait(&empty); // Deadlock risk!'
+          );
+        }
+      };
+
+      function updateLineNumbers() {
+        var lines = editor.value.split('\n').length;
+        var nums = [];
+        for (var i = 1; i <= lines; i++) nums.push(i);
+        lineNumbers.innerHTML = nums.join('<br>');
+      }
+
+      function parseBufferSizeFromCode(code) {
+        var defineMatch = code.match(/#define\s+BUFFER_SIZE\s+(-?\d+)/);
+        if (defineMatch) {
+          return parseInt(defineMatch[1], 10);
+        }
+        var arrMatch = code.match(/int\s+buffer\s*\[\s*(-?\d+)\s*\]/);
+        if (arrMatch) {
+          return parseInt(arrMatch[1], 10);
+        }
+        return currentBufferSize;
+      }
+
+      function parseProducerConsumerCounts(code) {
+        var prodCount = 6;
+        var consCount = 6;
+        var prodBlock = code.match(/producer\s*\([^)]*\)\s*\{[\s\S]*?\}/);
+        if (prodBlock) {
+          var pm = prodBlock[0].match(/for\s*\([^;]*;\s*[a-zA-Z_]\w*\s*<=?\s*(\d+)/);
+          if (pm) {
+            var pVal = parseInt(pm[1], 10);
+            prodCount = /<\s*\d+/.test(pm[0]) && !/<=/.test(pm[0]) ? pVal : pVal;
+          }
+        }
+        var consBlock = code.match(/consumer\s*\([^)]*\)\s*\{[\s\S]*?\}/);
+        if (consBlock) {
+          var cm = consBlock[0].match(/for\s*\([^;]*;\s*[a-zA-Z_]\w*\s*<=?\s*(\d+)/);
+          if (cm) {
+            consCount = parseInt(cm[1], 10);
+          }
+        }
+        return { producer: Math.max(0, Math.min(32, prodCount)), consumer: Math.max(0, Math.min(32, consCount)) };
+      }
+
+      function syncSizeControls(size) {
+        bufferSizeInput.value = String(size);
+        var btns = document.querySelectorAll('.size-btn');
+        btns.forEach(function (btn) {
+          var val = parseInt(btn.getAttribute('data-size-btn'), 10);
+          if (val === size) {
+            btn.className = 'size-btn px-2 py-0.5 rounded-sm font-code text-code-sm bg-light-primary text-light-on-primary transition-colors duration-state-change cursor-pointer';
+          } else {
+            btn.className = 'size-btn px-2 py-0.5 rounded-sm font-code text-code-sm text-light-on-surface-variant hover:bg-light-surface-container transition-colors duration-state-change cursor-pointer';
+          }
+        });
+        bufferSizeBadge.textContent = size + (size === 1 ? ' slot' : ' slots');
+      }
+
+      function updateDashboard(capacity, produced, consumed, emptySlots, fullSlots) {
+        dashCapacityEl.textContent = String(capacity);
+        dashProducedEl.textContent = String(produced);
+        dashConsumedEl.textContent = String(consumed);
+        dashOccupancyEl.textContent = fullSlots + '/' + capacity;
+        semEmptyEl.textContent = String(emptySlots);
+        semFullEl.textContent = String(fullSlots);
+      }
+
+      function setValidationState(isInvalid, detailText) {
+        if (isInvalid) {
+          validationAlert.classList.remove('hidden');
+          validationAlertDetail.textContent = detailText;
+        } else {
+          validationAlert.classList.add('hidden');
+        }
+      }
+
+      function setDeadlockState(isDeadlocked, detailText) {
+        if (isDeadlocked) {
+          deadlockAlert.classList.remove('hidden');
+          deadlockAlertDetail.textContent = detailText;
+          bufferContainer.className = 'w-full h-24 rounded bg-light-error-container border-2 border-light-error overflow-hidden flex items-stretch divide-x divide-light-error';
+        } else {
+          deadlockAlert.classList.add('hidden');
+          bufferContainer.className = 'w-full h-24 rounded bg-light-surface-container-low border-2 border-light-outline-variant overflow-hidden flex items-stretch divide-x divide-light-outline-variant';
+        }
+      }
+
+      function renderBufferSlots(size, slots, inIdx, outIdx) {
+        bufferContainer.innerHTML = '';
+
+        if (size <= 0) {
+          var emptyMsg = document.createElement('div');
+          emptyMsg.className = 'w-full h-full flex items-center justify-center font-body text-body-sm text-light-on-surface-variant';
+          emptyMsg.textContent = 'Invalid capacity (' + size + '): buffer must have at least 1 slot.';
+          bufferContainer.appendChild(emptyMsg);
+          return;
+        }
+
+        var isCompact = size >= 8;
+        for (var i = 0; i < size; i++) {
+          var item = slots[i];
+          var isFilled = item !== null && item !== undefined;
+          var slotEl = document.createElement('div');
+          slotEl.className =
+            'flex-1 min-w-0 flex flex-col items-center justify-between ' +
+            (isCompact ? 'p-1 ' : 'p-2 ') +
+            'transition-colors duration-slot-transition ' +
+            (isFilled
+              ? 'bg-light-secondary-container text-light-on-secondary-container'
+              : 'bg-light-surface-container-low text-light-on-surface-variant');
+
+          var topRow = document.createElement('div');
+          topRow.className = 'w-full flex items-center justify-between gap-0.5';
+          var idxSpan = document.createElement('span');
+          idxSpan.className = 'font-code text-code-sm tabular-nums';
+          idxSpan.textContent = isCompact ? String(i) : '[' + i + ']';
+          topRow.appendChild(idxSpan);
+
+          if (i === inIdx || i === outIdx) {
+            var ptr = document.createElement('span');
+            ptr.className = 'font-code text-code-sm px-1 rounded-sm bg-light-surface-container-lowest text-light-primary border border-light-outline-variant';
+            ptr.textContent = i === inIdx && i === outIdx ? (isCompact ? '*' : 'I/O') : i === inIdx ? (isCompact ? 'I' : 'IN') : (isCompact ? 'O' : 'OUT');
+            topRow.appendChild(ptr);
+          }
+
+          var valSpan = document.createElement('div');
+          valSpan.className = (isCompact ? 'font-code text-code-sm ' : 'font-title text-title-md ') + 'truncate text-center w-full';
+          valSpan.textContent = isFilled ? (isCompact ? '#' + item : 'Item ' + item) : (isCompact ? '—' : 'Empty');
+
+          var footSpan = document.createElement('div');
+          footSpan.className = 'font-label text-label-md';
+          footSpan.textContent = isCompact ? (isFilled ? 'Full' : 'Free') : (isFilled ? 'Occupied' : 'Free');
+
+          slotEl.appendChild(topRow);
+          slotEl.appendChild(valSpan);
+          slotEl.appendChild(footSpan);
+          bufferContainer.appendChild(slotEl);
+        }
+      }
+
+      function analyzeCode(code, size, counts) {
+        var issues = [];
+        var hasMutexLock = /pthread_mutex_lock\s*\(/.test(code);
+        var hasMutexUnlock = /pthread_mutex_unlock\s*\(/.test(code);
+        var hasSemEmpty = /sem_wait\s*\(\s*&?\s*empty\s*\)/.test(code);
+        var hasSemFull = /sem_wait\s*\(\s*&?\s*full\s*\)/.test(code);
+        var hasMain = /int\s+main\s*\(/.test(code);
+
+        if (size <= 0 || isNaN(size)) {
+          issues.push({
+            severity: 'error',
+            title: 'Invalid Buffer Capacity (' + size + ')',
+            detail: 'Buffer capacity must be greater than 0. Set #define BUFFER_SIZE to a positive integer.',
+            fixType: 'valid'
+          });
+        }
+        if (!hasMain) {
+          issues.push({
+            severity: 'error',
+            title: 'Missing main() entry point',
+            detail: 'GCC requires an int main() function to compile and launch producer/consumer threads.',
+            fixType: 'valid'
+          });
+        }
+        if (!hasMutexLock || !hasMutexUnlock) {
+          issues.push({
+            severity: 'error',
+            title: 'Unprotected Critical Section (Race Condition)',
+            detail: 'Missing pthread_mutex_lock/unlock around shared buffer[in] or buffer[out] writes.',
+            fixType: 'valid'
+          });
+        }
+        if (/pthread_mutex_lock[\s\S]{0,60}sem_wait/.test(code)) {
+          issues.push({
+            severity: 'warning',
+            title: 'Inverted Lock Order (Deadlock Risk)',
+            detail: 'Acquiring pthread_mutex_lock before sem_wait can deadlock when the buffer becomes full or empty.',
+            fixType: 'valid'
+          });
+        }
+        if (!hasSemEmpty || !hasSemFull) {
+          issues.push({
+            severity: 'warning',
+            title: 'Incomplete Semaphore Guards',
+            detail: 'Both sem_wait(&empty) and sem_wait(&full) are needed to prevent buffer overflow and underflow.',
+            fixType: 'valid'
+          });
+        }
+
+        var safeSize = Math.max(1, size || 1);
+        aiFlowText.innerHTML =
+          '<code class="font-code text-light-on-surface">producer()</code> generates <strong class="text-light-on-surface">' +
+          counts.producer +
+          '</strong> items into <code class="font-code text-light-on-surface">buffer[' +
+          size +
+          ']</code>, while <code class="font-code text-light-on-surface">consumer()</code> processes <strong class="text-light-on-surface">' +
+          counts.consumer +
+          '</strong> items.';
+
+        aiMutexText.innerHTML = hasMutexLock && hasMutexUnlock
+          ? '<code class="font-code text-light-on-surface">pthread_mutex_lock(&amp;mutex)</code> protects the critical section so producer and consumer never corrupt shared indices simultaneously.'
+          : '<strong class="text-light-error">Warning:</strong> Mutex protection is missing. Concurrent threads may overwrite <code class="font-code text-light-on-surface">buffer</code> slots.';
+
+        aiSemText.innerHTML =
+          '<code class="font-code text-light-on-surface">empty</code> starts at <strong class="text-light-on-surface">' +
+          safeSize +
+          '</strong> (available slots) and <code class="font-code text-light-on-surface">full</code> starts at <strong class="text-light-on-surface">0</strong>. Producer waits on <code class="font-code text-light-on-surface">empty</code> and posts <code class="font-code text-light-on-surface">full</code>.';
+
+        aiEdgeText.innerHTML =
+          'When all <strong class="text-light-on-surface">' +
+          safeSize +
+          '</strong> slots fill, <code class="font-code text-light-on-surface">sem_wait(&amp;empty)</code> blocks the producer until a slot is consumed. When 0 items remain, <code class="font-code text-light-on-surface">sem_wait(&amp;full)</code> blocks the consumer.';
+
+        diagCountBadge.textContent = String(issues.length);
+        if (issues.length === 0) {
+          diagCountBadge.className = 'inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-success-container text-on-success-container font-label text-label-md tabular-nums';
+          aiSummaryFooter.textContent = 'Synchronization verified · 0 issues';
+          diagContainer.innerHTML =
+            '<article data-component-id="card-status-success" data-component-type="card" data-component-variant="filled" class="rounded bg-success-container p-gutter-md flex flex-col gap-gutter-xs">' +
+            '<header class="flex items-center gap-gutter-xs"><span class="material-symbols-outlined text-[18px] text-on-success-container" aria-hidden="true">check_circle</span>' +
+            '<h3 class="font-title text-title-md text-on-success-container">No Synchronization Errors</h3></header>' +
+            '<p class="font-body text-body-sm text-on-success-container">Mutex lock ordering and empty/full semaphores are properly balanced for a ' + size + '-slot bounded buffer.</p>' +
+            '</article>';
+        } else {
+          diagCountBadge.className = 'inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-md tabular-nums';
+          aiSummaryFooter.textContent = issues.length + ' synchronization issue(s) detected';
+          diagContainer.innerHTML = '';
+          issues.forEach(function (iss) {
+            var isErr = iss.severity === 'error';
+            var art = document.createElement('article');
+            art.className =
+              'rounded border p-gutter-md flex flex-col gap-gutter-sm ' +
+              (isErr
+                ? 'bg-light-error-container border-light-error text-light-on-error-container'
+                : 'bg-warning-container border-warning text-on-warning-container');
+            art.innerHTML =
+              '<header class="flex items-center gap-gutter-xs">' +
+              '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">' + (isErr ? 'error' : 'warning') + '</span>' +
+              '<h3 class="font-title text-title-md">' + iss.title + '</h3></header>' +
+              '<p class="font-body text-body-sm">' + iss.detail + '</p>' +
+              '<footer class="flex justify-end">' +
+              '<button type="button" class="apply-fix-btn px-3 py-1 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md cursor-pointer">Apply Fix</button>' +
+              '</footer>';
+            diagContainer.appendChild(art);
+          });
+
+          diagContainer.querySelectorAll('.apply-fix-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              var fixedSize = currentBufferSize > 0 ? currentBufferSize : 4;
+              currentBufferSize = fixedSize;
+              editor.value = PRESETS.valid(fixedSize);
+              updateLineNumbers();
+              runSimulation();
+            });
+          });
+        }
+      }
+
+      function runSimulation() {
+        if (runTimer) clearInterval(runTimer);
+        setValidationState(false, '');
+        setDeadlockState(false, '');
+
+        var code = editor.value;
+        var parsedSize = parseBufferSizeFromCode(code);
+        var counts = parseProducerConsumerCounts(code);
+        currentBufferSize = parsedSize;
+        syncSizeControls(parsedSize);
+        itemsCountLabel.textContent = counts.producer + ' prod · ' + counts.consumer + ' cons';
+        analyzeCode(code, parsedSize, counts);
+
+        if (isNaN(parsedSize) || parsedSize <= 0) {
+          renderBufferSlots(parsedSize || 0, [], 0, 0);
+          updateDashboard(parsedSize || 0, 0, 0, 0, 0);
+          mutexValEl.textContent = 'Invalid';
+          setValidationState(true, 'Buffer capacity (' + parsedSize + ') cannot be zero or negative. Enter a value >= 1.');
+          stdoutConsole.innerHTML =
+            '<div class="text-code-muted">$ gcc producer_consumer.c -pthread -o app</div>' +
+            '<div class="text-light-error">validation error: BUFFER_SIZE must be &gt; 0 (got ' + parsedSize + ')</div>';
+          outputStatusBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container';
+          outputStatusBadge.querySelector('span').textContent = 'Invalid Size';
+          editorStatus.textContent = 'Validation failed';
+          bufferOpText.textContent = 'Execution blocked: buffer size must be greater than 0.';
+          return;
+        }
+
+        if (parsedSize > 24) {
+          parsedSize = 24;
+          currentBufferSize = 24;
+          syncSizeControls(24);
+        }
+
+        var hasMain = /int\s+main\s*\(/.test(code);
+        if (!hasMain) {
+          stdoutConsole.innerHTML =
+            '<div class="text-code-muted">$ gcc producer_consumer.c -pthread -o app</div>' +
+            '<div class="text-light-error">error: undefined reference to `main\'</div>';
+          outputStatusBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container';
+          outputStatusBadge.querySelector('span').textContent = 'Compile Error';
+          editorStatus.textContent = 'Compilation failed';
+          return;
+        }
+
+        var hasDeadlockOrder = /pthread_mutex_lock[\s\S]{0,60}sem_wait/.test(code);
+        if (hasDeadlockOrder) {
+          var deadSlots = new Array(parsedSize).fill(null);
+          renderBufferSlots(parsedSize, deadSlots, 0, 0);
+          updateDashboard(parsedSize, 0, 0, parsedSize, 0);
+          mutexValEl.textContent = 'DEADLOCK';
+          setDeadlockState(true, 'Inverted lock order: Producer holds pthread_mutex_lock(&mutex) while waiting on sem_wait(&empty), blocking Consumer.');
+          stdoutConsole.innerHTML =
+            '<div class="text-code-muted">$ gcc producer_consumer.c -pthread -o app &amp;&amp; ./app</div>' +
+            '<div class="text-light-error">[DEADLOCK] Thread holds mutex before sem_wait(); circular wait detected.</div>';
+          outputStatusBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container';
+          outputStatusBadge.querySelector('span').textContent = 'Deadlock';
+          editorStatus.textContent = 'Execution halted (Deadlock)';
+          bufferOpText.textContent = 'Deadlock: Producer & Consumer blocked on mutex/semaphore.';
+          return;
+        }
+
+        outputStatusBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container';
+        outputStatusBadge.querySelector('span').textContent = 'Running';
+        editorStatus.textContent = 'Compiled with GCC · Executing...';
+
+        var slots = new Array(parsedSize).fill(null);
+        var inIdx = 0;
+        var outIdx = 0;
+        var emptyCount = parsedSize;
+        var fullCount = 0;
+        var totalProduced = 0;
+        var totalConsumed = 0;
+
+        renderBufferSlots(parsedSize, slots, inIdx, outIdx);
+        updateDashboard(parsedSize, 0, 0, emptyCount, fullCount);
+        mutexValEl.textContent = 'Unlocked';
+        stdoutConsole.innerHTML = '<div class="text-code-muted">$ gcc producer_consumer.c -pthread -o app &amp;&amp; ./app</div>';
+
+        // Build actual bounded-buffer Producer-Consumer trace
+        var steps = [];
+        var p = 0;
+        var c = 0;
+        var occ = 0;
+        var waitingState = null;
+
+        while (p < counts.producer || c < counts.consumer) {
+          var progressed = false;
+          // Producer inserts while buffer has empty slots
+          if (p < counts.producer && occ < parsedSize) {
+            p++;
+            occ++;
+            steps.push({ type: 'produce', item: p });
+            progressed = true;
+          }
+          // Consumer removes while buffer has full slots (if consumer still needs items)
+          if (c < counts.consumer && occ > 0) {
+            c++;
+            occ--;
+            steps.push({ type: 'consume', item: c });
+            progressed = true;
+          }
+          if (!progressed) {
+            if (p < counts.producer && occ === parsedSize) {
+              waitingState = 'producer_full';
+            } else if (c < counts.consumer && occ === 0) {
+              waitingState = 'consumer_empty';
+            }
+            break;
+          }
+        }
+
+        var stepIdx = 0;
+        runTimer = setInterval(function () {
+          if (stepIdx >= steps.length) {
+            clearInterval(runTimer);
+            runTimer = null;
+            mutexValEl.textContent = 'Unlocked';
+            if (waitingState === 'producer_full') {
+              outputStatusBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container';
+              outputStatusBadge.querySelector('span').textContent = 'Producer Waiting';
+              editorStatus.textContent = 'Buffer full · Producer waiting on sem_wait(&empty)';
+              bufferOpText.textContent = 'Buffer Full (' + fullCount + '/' + parsedSize + '): Producer waiting for consumer to free a slot.';
+              var waitLine = document.createElement('div');
+              waitLine.className = 'text-code-muted';
+              waitLine.textContent = '[WAIT] Buffer full (' + parsedSize + '/' + parsedSize + '); producer blocked on sem_wait(&empty).';
+              stdoutConsole.appendChild(waitLine);
+            } else if (waitingState === 'consumer_empty') {
+              outputStatusBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container';
+              outputStatusBadge.querySelector('span').textContent = 'Consumer Waiting';
+              editorStatus.textContent = 'Buffer empty · Consumer waiting on sem_wait(&full)';
+              bufferOpText.textContent = 'Buffer Empty (0/' + parsedSize + '): Consumer waiting for producer to insert an item.';
+              var waitLine2 = document.createElement('div');
+              waitLine2.className = 'text-code-muted';
+              waitLine2.textContent = '[WAIT] Buffer empty (0/' + parsedSize + '); consumer blocked on sem_wait(&full).';
+              stdoutConsole.appendChild(waitLine2);
+            } else {
+              outputStatusBadge.querySelector('span').textContent = 'Exit 0';
+              editorStatus.textContent = 'Execution complete (Exit 0)';
+              bufferOpText.textContent = 'Done: ' + totalProduced + ' produced, ' + totalConsumed + ' consumed (' + fullCount + '/' + parsedSize + ' in buffer).';
+            }
+            stdoutConsole.scrollTop = stdoutConsole.scrollHeight;
+            return;
+          }
+
+          var step = steps[stepIdx++];
+          var line = document.createElement('div');
+          if (step.type === 'produce') {
+            slots[inIdx] = step.item;
+            inIdx = (inIdx + 1) % parsedSize;
+            emptyCount--;
+            fullCount++;
+            totalProduced++;
+            mutexValEl.textContent = 'Producer';
+            line.textContent = 'Producer: Item ' + step.item;
+            bufferOpText.textContent = 'Producer inserted Item ' + step.item + ' (' + fullCount + '/' + parsedSize + ' occupied)';
+          } else {
+            var removed = slots[outIdx];
+            slots[outIdx] = null;
+            outIdx = (outIdx + 1) % parsedSize;
+            emptyCount++;
+            fullCount--;
+            totalConsumed++;
+            mutexValEl.textContent = 'Consumer';
+            line.textContent = 'Consumer: Item ' + removed;
+            bufferOpText.textContent = 'Consumer removed Item ' + removed + ' (' + fullCount + '/' + parsedSize + ' occupied)';
+          }
+
+          stdoutConsole.appendChild(line);
+          stdoutConsole.scrollTop = stdoutConsole.scrollHeight;
+          updateDashboard(parsedSize, totalProduced, totalConsumed, emptyCount, fullCount);
+          renderBufferSlots(parsedSize, slots, inIdx, outIdx);
+        }, 320);
+      }
+
+      function applyBufferSizeChange(newSize) {
+        if (/#define\s+BUFFER_SIZE\s+-?\d+/.test(editor.value)) {
+          editor.value = editor.value.replace(/#define\s+BUFFER_SIZE\s+-?\d+/, '#define BUFFER_SIZE ' + newSize);
+        } else if (/int\s+buffer\s*\[\s*-?\d+\s*\]/.test(editor.value)) {
+          editor.value = editor.value.replace(/int\s+buffer\s*\[\s*-?\d+\s*\]/, 'int buffer[' + newSize + ']');
+        }
+        updateLineNumbers();
+        runSimulation();
+      }
+
+      // Wire up buffer size buttons & numeric input
+      document.querySelectorAll('.size-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var newSize = parseInt(btn.getAttribute('data-size-btn'), 10);
+          applyBufferSizeChange(newSize);
+        });
+      });
+
+      bufferSizeInput.addEventListener('change', function () {
+        var val = parseInt(bufferSizeInput.value, 10);
+        applyBufferSizeChange(isNaN(val) ? 0 : val);
+      });
+
+      // Wire up AI tabs
+      document.querySelectorAll('.ai-tab-btn').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          document.querySelectorAll('.ai-tab-btn').forEach(function (t) {
+            t.setAttribute('aria-selected', 'false');
+            t.setAttribute('tabindex', '-1');
+            t.classList.remove('border-light-primary', 'text-light-primary');
+            t.classList.add('border-transparent', 'text-light-on-surface-variant');
+            var panelId = t.getAttribute('aria-controls');
+            document.getElementById(panelId).setAttribute('hidden', '');
+          });
+          tab.setAttribute('aria-selected', 'true');
+          tab.setAttribute('tabindex', '0');
+          tab.classList.add('border-light-primary', 'text-light-primary');
+          tab.classList.remove('border-transparent', 'text-light-on-surface-variant');
+          document.getElementById(tab.getAttribute('aria-controls')).removeAttribute('hidden');
+        });
+      });
+
+      // Wire up presets & buttons
+      document.getElementById('preset-valid').addEventListener('click', function () {
+        var sz = currentBufferSize > 0 ? currentBufferSize : 4;
+        editor.value = PRESETS.valid(sz);
+        updateLineNumbers();
+        runSimulation();
+      });
+      document.getElementById('preset-race').addEventListener('click', function () {
+        var sz = currentBufferSize > 0 ? currentBufferSize : 4;
+        editor.value = PRESETS.race(sz);
+        updateLineNumbers();
+        runSimulation();
+      });
+      document.getElementById('preset-deadlock').addEventListener('click', function () {
+        var sz = currentBufferSize > 0 ? currentBufferSize : 4;
+        editor.value = PRESETS.deadlock(sz);
+        updateLineNumbers();
+        runSimulation();
+      });
+      document.getElementById('reset-btn').addEventListener('click', function () {
+        currentBufferSize = 4;
+        editor.value = PRESETS.valid(4);
+        updateLineNumbers();
+        runSimulation();
+      });
+      document.getElementById('run-btn').addEventListener('click', runSimulation);
+      document.getElementById('reanalyze-btn').addEventListener('click', function () {
+        var code = editor.value;
+        var sz = parseBufferSizeFromCode(code);
+        var cnts = parseProducerConsumerCounts(code);
+        analyzeCode(code, sz, cnts);
+      });
+      document.getElementById('clear-output-btn').addEventListener('click', function () {
+        stdoutConsole.innerHTML = '<div class="text-code-muted">$ ready</div>';
+      });
+      editor.addEventListener('input', updateLineNumbers);
+
+      // Initial render
+      updateLineNumbers();
+      renderBufferSlots(4, [1, 2, null, null], 2, 0);
+      updateDashboard(4, 2, 0, 2, 2);
+      analyzeCode(editor.value, 4, { producer: 6, consumer: 6 });
+    })();
+  </script>
+
+
+</body></html>

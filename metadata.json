@@ -1,0 +1,6 @@
+{
+  "name": "Smart Data Processing System",
+  "description": "Interactive C-based Producer–Consumer synchronization workbench with POSIX threads, mutex & semaphore buffer visualization, and AI-powered concurrency diagnostics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
